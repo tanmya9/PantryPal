@@ -1,5 +1,5 @@
 # mongodb-springboot
-The project demonstrates basic CRUD examples using MongoDB and SpringBoot
+A simple backend project demonstrating CRUD operations using MongoDB and Spring Boot.
 
 For this tutorial, we need to create a Spring Boot project, which can be done easily using Spring Initialzr. It is advantageous to use an IDE (Integrated Development Environment) like Eclipse for this tutorial.
 
