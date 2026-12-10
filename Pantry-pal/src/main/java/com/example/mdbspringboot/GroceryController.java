@@ -15,7 +15,7 @@ public class GroceryController {
     @Autowired
     private GroceryService service;
 
-    @GetMapping("items")
+    @GetMapping("/items")
     public List<GroceryItem> getAllItems() //Return a list of all the items
     {
         return service.getAllItems();
@@ -38,4 +38,21 @@ public class GroceryController {
     {
         return service.updateItem(id, item);
     }
+
+    @GetMapping("/search")
+    public List<GroceryItem> searchItems(@RequestParam String keyword){
+        return service.searchItems(keyword);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteItem(@PathVariable Long id)
+    {
+        service.deleteItem(id);
+    }
+
+    @GetMapping("/category/{category}")
+    public List<GroceryItem> getItemsByCategory(@PathVariable String category){
+        return service.getItemsByCategory(category);
+    }
+
 }
