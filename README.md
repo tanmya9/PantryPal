@@ -1,52 +1,69 @@
-# mongodb-springboot
-A simple backend project demonstrating CRUD operations using MongoDB and Spring Boot.
+# PantryPal – Grocery Inventory REST API
 
-For this tutorial, we need to create a Spring Boot project, which can be done easily using Spring Initialzr. It is advantageous to use an IDE (Integrated Development Environment) like Eclipse for this tutorial.
+A backend REST API for managing a grocery inventory, built with **Spring Boot**, **Spring Data JPA** and **PostgreSQL**.
 
-# Project Setup
-Once the project is setup, we need to create Java class and fields that will be mapped into MongoDB collection and fields.
+> Started from an open-source Spring Boot + MongoDB CRUD demo, then migrated to PostgreSQL with JPA and rebuilt with a layered architecture and REST endpoints.
 
-For the API implementation, we use two approaches:
-1. MongoRepository - We demonstrate all the CRUD operations using this approach.
-2. MongoTemplate - It is used for more control over filters, and also a good choice for aggregations. We will demonstrate update operation using this approach.
+## Tech Stack
+- Java 21
+- Spring Boot 4 (Spring Web MVC, Spring Data JPA)
+- PostgreSQL
+- Hibernate
+- Lombok
+- Maven
 
-# CRUD Examples using MongoRepository
-### To create a document (item) in MongoDB, use the save() method:
+## Architecture
+```
+Controller  →  Service  →  Repository  →  PostgreSQL
+(REST API)    (business logic)  (JpaRepository)
+```
+- **Controller** – handles HTTP requests and responses
+- **Service** – business logic, e.g. throws an error when an item is not found
+- **Repository** – database access using Spring Data JPA derived queries
 
-  `groceryItemRepo.save(new GroceryItem("Dried Red Chilli", "Dried Whole Red Chilli", 2, "spices"));`
-  
-### To Read all the documents, use findAll() method:
-  `groceryItemRepo.findAll().forEach(item-> item.getName(),item.getQuantity(),item.getCategory());`
-  
-### To Read documents based on a particular field, like name or category, by specifying the query parameters:
-  	@Query("{name:'?0'}")
-	GroceryItem findItemByName(String name);
-	
-	@Query(value="{category:'?0'}", fields="{'name' : 1, 'quantity' : 1}")
-	List<GroceryItem> findAll(String category);
-  
-### To update a document using MongoRepository, we should retrieve the specific documents and save the new values. For example, to update a category, do the following:
-  	List<GroceryItem> list = groceryItemRepo.findAll(category);
-		 
-	list.forEach(item -> {
-	   // Update the category in each document
-		 item.setCategory(newCategory);
-	});
-		 
-	// Save all the items in database
-	List<GroceryItem> itemsUpdated = groceryItemRepo.saveAll(list);
-  
- ### To delete a document, use the delete method. For example, delete an item by ID using the deleteById() method:
-  `groceryItemRepo.deleteById(id);`
-	
- # Update using MongoTemplate 
- Updates using MongoTemplate are much easier with the out-of-box classes provided by MongoTemplate.
- Let us update the quantity of a particular item: 
-  	
-	Query query = new Query(Criteria.where("name").is(name));
-   	Update update = new Update();
-   	update.set("quantity", newQuantity);		
-   	UpdateResult result = mongoTemplate.updateFirst(query, update, GroceryItem.class);
-  	
+## API Endpoints
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/items` | Get all items |
+| GET | `/api/items/{id}` | Get an item by id |
+| GET | `/api/items/search?keyword=milk` | Search items by name (case-insensitive, partial match) |
+| GET | `/api/items/category/{category}` | Get items in a category |
+| POST | `/api/items` | Add a new item |
+| PUT | `/api/items/{id}` | Update an item |
+| DELETE | `/api/items/{id}` | Delete an item |
 
+### Sample request body
+```json
+{
+  "name": "Milk",
+  "quantity": 2,
+  "category": "dairy"
+}
+```
 
+## Running Locally
+1. Install PostgreSQL and make sure it is running on `localhost:5432`.
+2. Set your database password as an environment variable:
+   ```
+   DB_PASSWORD=your_password
+   ```
+3. Check `src/main/resources/application.properties`:
+   ```
+   spring.datasource.url=jdbc:postgresql://localhost:5432/postgres
+   spring.datasource.username=postgres
+   spring.datasource.password=${DB_PASSWORD}
+   spring.jpa.hibernate.ddl-auto=update
+   ```
+4. Run the app:
+   ```
+   cd Pantry-pal
+   ./mvnw spring-boot:run
+   ```
+5. The API runs at `http://localhost:8080`. The table is created automatically by Hibernate.
+
+## Future Improvements
+- Input validation (`@NotBlank`, `@Min`)
+- Global exception handling with proper 404 responses
+- DTOs to separate the API from the entity
+- Pagination and sorting
+- Unit tests for the service layer
