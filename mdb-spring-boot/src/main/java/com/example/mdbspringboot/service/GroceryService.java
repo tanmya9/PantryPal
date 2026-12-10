@@ -4,8 +4,6 @@ import com.example.mdbspringboot.model.GroceryItem;
 import com.example.mdbspringboot.repository.ItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PostMapping;
-
 import java.util.List;
 
 @Service
