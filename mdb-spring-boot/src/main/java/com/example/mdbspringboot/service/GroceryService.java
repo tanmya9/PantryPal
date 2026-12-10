@@ -26,6 +26,11 @@ public class GroceryService {
         return repo.findByCategory(category);
     }
 
+    public GroceryItem getItemById(Long id)
+    {
+        //return repo.findById(id).orElse(new GroceryItem()); // THIS ALSO RUNS FINE BUT IT WOULD RETURN EMPTY GROCERYITEM OBJECT
+        return repo.findById(id).orElseThrow(() -> new RuntimeException("Item not found with id "+id));
+    }
     public void deleteItem(Long id) //user passes the id of the item to be deleted
     {
         repo.deleteById(id);
